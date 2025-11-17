@@ -3,48 +3,261 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Turkey Ticket Lottery — Clean Rebuild</title>
-  <link rel="stylesheet" href="styles.css" />
-  <script defer src="app.js"></script>
+  <title>Turkey Ticket Lottery</title>
+  <style>
+    :root{
+      --primary:#b45309; --secondary:#7c2d12; --accent:#16a34a;
+      --text:#2b2119; --bg:#1b1008; --bg-ended:#3a2315; --orange:#ff8c00;
+      --radius-lg:20px; --radius-md:14px; --base:16px;
+      --shadow-1:0 10px 30px rgba(0,0,0,.2); --shadow-2:0 4px 15px rgba(0,0,0,.15);
+      --font:system-ui,ui-rounded,"Comic Sans MS","Chalkboard SE",Arial,sans-serif;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font:400 var(--base)/1.45 var(--font);
+      background:var(--bg);
+      color:var(--text);
+    }
+    .container{width:min(1100px,92%); margin:20px auto}
+
+    .card{
+      background:#fff;
+      border-radius:var(--radius-lg);
+      box-shadow:var(--shadow-1);
+      padding:24px;
+    }
+    .row{display:flex; gap:16px; flex-wrap:wrap}
+    .col{flex:1 1 220px}
+    label{display:block; font-weight:700; margin:0 0 6px}
+    input[type="number"],
+    input[type="range"]{
+      width:100%; padding:10px 12px;
+      border:2px solid #e5e7eb;
+      border-radius:12px;
+      font-size:16px;
+    }
+    input[type="number"]:focus{
+      outline:none;
+      border-color:var(--primary);
+    }
+
+    .btn{
+      background:var(--primary);
+      color:#fff;
+      border:none;
+      padding:12px 20px;
+      border-radius:12px;
+      font-weight:800;
+      cursor:pointer;
+      box-shadow:0 6px 20px rgba(180,83,9,.25);
+      transition:transform .15s ease, box-shadow .15s ease;
+      font-size:15px;
+    }
+    .btn:hover{
+      transform:translateY(-2px);
+      box-shadow:0 10px 26px rgba(180,83,9,.35);
+    }
+    .btn.secondary{background:#ef4444}
+    .btn.warn{background:#f59e0b}
+    .btn.full{width:100%}
+
+    .layout{
+      display:grid;
+      grid-template-columns:1fr 290px;
+      gap:16px;
+      margin-top:16px;
+    }
+    @media (max-width:900px){
+      .layout{grid-template-columns:1fr}
+    }
+
+    .panel{
+      background:#fff;
+      border-radius:var(--radius-lg);
+      box-shadow:var(--shadow-1);
+      padding:18px;
+      position:relative;
+    }
+    .panel h3{
+      margin:0 0 10px;
+      color:var(--primary);
+    }
+    .panel.sidebar{
+      background:rgba(255,255,255,.78);
+      backdrop-filter:blur(6px);
+    }
+    .panel.transparent{
+      background:transparent;
+      box-shadow:none;
+    }
+    .panel.grid-surface{
+      background:transparent;
+      box-shadow:none;
+      padding:0;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fill,minmax(120px,1fr));
+      gap:12px;
+    }
+
+    .box{
+      aspect-ratio:1;
+      border-radius:var(--radius-md);
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      position:relative;
+      overflow:hidden;
+      box-shadow:0 4px 12px rgba(0,0,0,.25);
+      cursor:pointer;
+      transition:transform .12s ease, box-shadow .12s ease;
+      background:var(--orange);
+      padding:0;
+    }
+    .box:hover{
+      transform:translateY(-4px);
+      box-shadow:0 8px 22px rgba(0,0,0,.35);
+    }
+    .box.assigned{cursor:default}
+    .box.selecting{outline:3px solid #f59e0b}
+    .q{
+      font-size:46px;
+      color:#fff;
+      font-weight:900;
+      animation:bounceQ 2s ease-in-out infinite;
+    }
+    @keyframes bounceQ{
+      0%,100%{transform:translateY(0)}
+      50%{transform:translateY(-8px)}
+    }
+    .box .team{
+      text-align:center;
+      color:#fff;
+      font-weight:900;
+      text-shadow:0 2px 6px rgba(0,0,0,.35);
+      font-size:18px;
+    }
+    .box .value{
+      font-size:34px;
+      color:#fff;
+      font-weight:900;
+    }
+    .box.revealed{
+      animation:pulse 1.5s ease-in-out infinite;
+      background:linear-gradient(135deg,#fbbf24,#f59e0b);
+      border:4px solid #d97706;
+    }
+    @keyframes pulse{
+      0%,100%{transform:scale(1.03)}
+      50%{transform:scale(1.1)}
+    }
+
+    .team-item{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:8px;
+      background:#f3f4f6;
+      padding:10px 12px;
+      border-radius:12px;
+      margin:8px 0;
+    }
+    .team-item.click{cursor:pointer}
+    .team-item.active{
+      background:var(--primary);
+      color:#fff;
+    }
+    .team-name{font-weight:800}
+    .pill{
+      background:#fff;
+      color:var(--primary);
+      font-weight:900;
+      padding:4px 10px;
+      border-radius:999px;
+    }
+
+    #fxCanvas{
+      position:fixed;
+      inset:0;
+      z-index:0;
+      pointer-events:none;
+    }
+    .content{
+      position:relative;
+      z-index:1;
+    }
+
+    .hidden{display:none}
+    .center{text-align:center}
+  </style>
 </head>
 <body>
   <canvas id="fxCanvas" aria-hidden="true"></canvas>
+
   <div class="content">
     <div class="container">
-      <div id="setup" class="card" role="region" aria-label="Setup">
+      <!-- SETUP -->
+      <div id="setup" class="card" role="region" aria-label="Game setup">
         <div class="row">
-          <div class="col"><label for="teams">Number of teams</label><input id="teams" type="number" min="2" max="10" value="4" /></div>
-          <div class="col"><label for="boxes">Number of boxes</label><input id="boxes" type="number" min="6" max="50" value="20" /></div>
-          <div class="col"><label for="minVal">Minimum value</label><input id="minVal" type="number" min="0" max="1000" value="0" step="100" /></div>
-          <div class="col"><label for="maxVal">Maximum value</label><input id="maxVal" type="number" min="0" max="5000" value="500" step="100" /></div>
+          <div class="col">
+            <label for="teams">Number of teams</label>
+            <input id="teams" type="number" min="2" max="10" value="4" />
+          </div>
+          <div class="col">
+            <label for="boxes">Number of boxes</label>
+            <input id="boxes" type="number" min="6" max="50" value="20" />
+          </div>
+          <div class="col">
+            <label for="minVal">Minimum value</label>
+            <input id="minVal" type="number" min="0" max="1000" step="100" value="0" />
+          </div>
+          <div class="col">
+            <label for="maxVal">Maximum value</label>
+            <input id="maxVal" type="number" min="0" max="5000" step="100" value="500" />
+          </div>
         </div>
-        <div class="center"><button id="start" class="btn">Start Game</button></div>
+        <div class="center" style="margin-top:16px">
+          <button id="start" class="btn">Start Game</button>
+        </div>
       </div>
 
+      <!-- GAME -->
       <div id="game" class="hidden">
         <div class="layout">
           <main>
-            <!-- Transparent subtitle panel (no white bg) -->
             <section class="panel transparent center">
-              <p id="subtitle" style="margin:0 0 16px; color:#ddd">Click a box to assign it to a team</p>
+              <p id="subtitle" style="margin:0 0 16px; color:#ddd">
+                Click a box to assign it to a team
+              </p>
             </section>
-            <!-- Grid surface is fully transparent so boxes float over bg/leaves -->
             <section class="panel grid-surface" aria-live="polite">
               <div id="grid" class="grid"></div>
             </section>
           </main>
           <aside class="panel sidebar">
-            <h2 id="title" style="margin:0 0 10px; color:var(--primary)">Turkey Ticket Lottery 🦃</h2>
-            <button id="fullscreen" class="btn" style="position:absolute; right:12px; top:12px; padding:6px 10px">⛶</button>
+            <h2 id="title" style="margin:0 0 10px; color:var(--primary)">
+              Turkey Ticket Lottery 🦃
+            </h2>
+            <button id="fullscreen" class="btn"
+              style="position:absolute; right:12px; top:12px; padding:6px 10px; font-size:16px">
+              ⛶
+            </button>
             <h3>Teams</h3>
             <div id="teamsList"></div>
             <button id="addTeam" class="btn full" style="margin-top:10px">➕ Add Team</button>
-            <button id="end" class="btn warn full" style="margin-top:10px">End & Reveal</button>
+            <button id="end" class="btn warn full" style="margin-top:10px">End &amp; Reveal</button>
             <button id="reset" class="btn secondary full" style="margin-top:10px">Reset</button>
+
             <hr style="margin:16px 0; border:0; border-top:1px solid #eee" />
             <h3>Effects</h3>
             <label style="display:flex; gap:8px; align-items:center; margin-bottom:10px">
-              <input id="fxToggle" type="checkbox" checked /> <span>🍁 Falling leaves</span>
+              <input id="fxToggle" type="checkbox" checked />
+              <span>🍁 Falling leaves</span>
             </label>
             <label>
               <span style="display:block; font-weight:800; margin:0 0 6px">Leaf density</span>
@@ -55,5 +268,804 @@
       </div>
     </div>
   </div>
+
+  <script>
+  (function(){
+    'use strict';
+
+    // ---------- Utilities ----------
+    function clamp(v,min,max){ return Math.max(min, Math.min(max, v)); }
+    function randInt(a,b){ return Math.floor(Math.random()*(b-a+1))+a; }
+    function getCssVar(name){
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    var STORE_KEY = 'ttl_state_v5';
+    var OPTIONS_KEY = 'ttl_options_v5';
+
+    var teamColors = [
+      '#e6194b','#3cb44b','#0082c8','#f58231','#911eb4',
+      '#46f0f0','#f032e6','#d2f53c','#fabebe','#008080'
+    ];
+
+    var state = {
+      started:false,
+      ended:false,
+      teams:[],
+      boxes:[],
+      revealTeam:null,
+      revealedTeams:new Set()
+    };
+
+    var refs = {};
+
+    // ---------- FX: Falling leaves on canvas ----------
+    var FX = (function(){
+      var canvas, ctx, W=0, H=0;
+      var leaves=[];
+      var running=false;
+      var density=50;
+      var enabled=true;
+      var rafId=0;
+      var lastTime=0;
+      var icons=['🍁','🍂','🦃'];
+
+      function resize(){
+        if (!canvas) return;
+        W = window.innerWidth;
+        H = window.innerHeight;
+        canvas.width = W;
+        canvas.height = H;
+      }
+
+      function spawn(){
+        var target = Math.round(density * 0.8);
+        while (leaves.length < target){
+          leaves.push({
+            x: Math.random()*W,
+            y: -20 - Math.random()*H,
+            r: Math.random()*Math.PI*2,
+            size: 18 + Math.random()*28,
+            fall: 30 + Math.random()*60,
+            sway: 20 + Math.random()*40,
+            rot: (Math.random() - 0.5) * 0.02,
+            char: icons[randInt(0, icons.length-1)]
+          });
+        }
+        if (leaves.length > target){
+          leaves.length = target;
+        }
+      }
+
+      function step(dt){
+        if (!ctx) return;
+        ctx.clearRect(0,0,W,H);
+        ctx.textBaseline = 'middle';
+        ctx.textAlign = 'center';
+
+        for (var i=0;i<leaves.length;i++){
+          var p = leaves[i];
+          p.y += p.fall * dt;
+          p.r += p.rot;
+          var x = p.x + Math.sin(p.y/p.sway) * p.sway;
+          ctx.font = p.size + 'px serif';
+          ctx.save();
+          ctx.translate(x, p.y);
+          ctx.rotate(p.r);
+          ctx.fillText(p.char, 0, 0);
+          ctx.restore();
+          if (p.y > H + 50){
+            p.y = -50;
+            p.x = Math.random()*W;
+          }
+        }
+      }
+
+      function loop(t){
+        var dt = (t - lastTime)/1000;
+        if (!dt || dt>0.05) dt = 0.016;
+        lastTime = t;
+        spawn();
+        step(dt);
+        rafId = window.requestAnimationFrame(loop);
+      }
+
+      function start(){
+        if (running || !enabled || !ctx) return;
+        running = true;
+        lastTime = performance.now();
+        rafId = window.requestAnimationFrame(loop);
+      }
+
+      function stop(){
+        running = false;
+        window.cancelAnimationFrame(rafId);
+        if (ctx) ctx.clearRect(0,0,W,H);
+      }
+
+      function init(opts){
+        canvas = document.getElementById('fxCanvas');
+        if (!canvas) return;
+        ctx = canvas.getContext('2d');
+        window.addEventListener('resize', resize);
+        resize();
+        enabled = !!opts.fx;
+        density = opts.density|0;
+        if (enabled) start();
+      }
+
+      return {
+        init:init,
+        setEnabled:function(v){
+          enabled = !!v;
+          if (enabled) start(); else stop();
+        },
+        setDensity:function(v){
+          density = clamp(v,0,100);
+          if (enabled && !running) start();
+        }
+      };
+    })();
+
+    // ---------- Persistence ----------
+    function saveState(){
+      try{
+        var obj = {
+          started: state.started,
+          ended: state.ended,
+          teams: state.teams,
+          boxes: state.boxes,
+          revealTeam: state.revealTeam,
+          revealedTeams: Array.from(state.revealedTeams)
+        };
+        localStorage.setItem(STORE_KEY, JSON.stringify(obj));
+      }catch(e){}
+    }
+
+    function loadState(){
+      try{
+        var raw = localStorage.getItem(STORE_KEY);
+        if (!raw) return false;
+        var obj = JSON.parse(raw);
+        state.started = !!obj.started;
+        state.ended = !!obj.ended;
+        state.teams = obj.teams || [];
+        state.boxes = obj.boxes || [];
+        state.revealTeam = (typeof obj.revealTeam === 'number') ? obj.revealTeam : null;
+        state.revealedTeams = new Set(obj.revealedTeams || []);
+        return true;
+      }catch(e){
+        return false;
+      }
+    }
+
+    function clearState(){
+      try{ localStorage.removeItem(STORE_KEY); }catch(e){}
+    }
+
+    function loadOptions(){
+      try{
+        var raw = localStorage.getItem(OPTIONS_KEY);
+        if (!raw) return { fx:true, density:50 };
+        var obj = JSON.parse(raw);
+        return {
+          fx: obj.fx !== false,
+          density: (typeof obj.density === 'number') ? obj.density : 50
+        };
+      }catch(e){
+        return { fx:true, density:50 };
+      }
+    }
+
+    function saveOptions(opts){
+      try{ localStorage.setItem(OPTIONS_KEY, JSON.stringify(opts)); }catch(e){}
+    }
+
+    // ---------- DOM helpers ----------
+    function collectRefs(){
+      refs.setup       = document.getElementById('setup');
+      refs.game        = document.getElementById('game');
+      refs.grid        = document.getElementById('grid');
+      refs.teamList    = document.getElementById('teamsList');
+      refs.startBtn    = document.getElementById('start');
+      refs.addTeamBtn  = document.getElementById('addTeam');
+      refs.endBtn      = document.getElementById('end');
+      refs.resetBtn    = document.getElementById('reset');
+      refs.fullscreen  = document.getElementById('fullscreen');
+      refs.fxToggle    = document.getElementById('fxToggle');
+      refs.fxDensity   = document.getElementById('fxDensity');
+      refs.inputTeams  = document.getElementById('teams');
+      refs.inputBoxes  = document.getElementById('boxes');
+      refs.inputMin    = document.getElementById('minVal');
+      refs.inputMax    = document.getElementById('maxVal');
+    }
+
+    function getBoxById(id){
+      for (var i=0;i<state.boxes.length;i++){
+        if (state.boxes[i].id === id) return state.boxes[i];
+      }
+      return null;
+    }
+
+    // ---------- Rendering ----------
+    function renderTeams(){
+      if (!refs.teamList) return;
+      refs.teamList.innerHTML = '';
+      for (var i=0;i<state.teams.length;i++){
+        var team = state.teams[i];
+        var item = document.createElement('div');
+        item.className = 'team-item';
+
+        if (state.ended){
+          item.className += ' click';
+          if (state.revealTeam === i){
+            item.className += ' active';
+          }
+          (function(index){
+            item.addEventListener('click', function(){
+              onTeamRevealClick(index);
+            });
+          })(i);
+        }
+
+        var nameDiv = document.createElement('div');
+        nameDiv.className = 'team-name';
+        nameDiv.textContent = team.name;
+
+        var pill = document.createElement('div');
+        pill.className = 'pill';
+        pill.style.backgroundColor = team.color;
+        pill.style.color = '#fff';
+
+        if (state.ended){
+          pill.textContent = state.revealedTeams.has(i) ? team.total : '???';
+        } else {
+          pill.textContent = team.boxes ? team.boxes.length : 0;
+        }
+
+        item.appendChild(nameDiv);
+        item.appendChild(pill);
+        refs.teamList.appendChild(item);
+      }
+    }
+
+    function renderGrid(initial){
+      if (!refs.grid) return;
+      if (initial){
+        refs.grid.innerHTML = '';
+        for (var i=0;i<state.boxes.length;i++){
+          var shell = document.createElement('div');
+          shell.className = 'box';
+          shell.setAttribute('data-id', String(state.boxes[i].id));
+          refs.grid.appendChild(shell);
+        }
+      }
+      for (var j=0;j<state.boxes.length;j++){
+        renderBox(state.boxes[j].id);
+      }
+    }
+
+    function renderBox(id){
+      var box = getBoxById(id);
+      if (!box || !refs.grid) return;
+      var shell = refs.grid.querySelector('.box[data-id="' + id + '"]');
+      if (!shell) return;
+
+      shell.className = 'box';
+      shell.innerHTML = '';
+      shell.style.display = 'flex';
+      shell.style.flexDirection = 'column';
+      shell.style.alignItems = 'center';
+      shell.style.justifyContent = 'center';
+      shell.style.padding = '0';
+
+      var baseColor = getCssVar('--orange');
+      var bgColor = baseColor;
+
+      if (box.assignedTeamIndex != null){
+        bgColor = state.teams[box.assignedTeamIndex].color;
+      } else if (box.selectingTeamIndex != null){
+        bgColor = state.teams[box.selectingTeamIndex].color;
+      }
+      shell.style.backgroundColor = bgColor;
+
+      if (box.assignedTeamIndex != null){
+        var nameDiv = document.createElement('div');
+        nameDiv.className = 'team';
+        nameDiv.textContent = state.teams[box.assignedTeamIndex].name;
+        shell.appendChild(nameDiv);
+
+        if (state.ended && state.revealedTeams.has(box.assignedTeamIndex)){
+          var valDiv = document.createElement('div');
+          valDiv.className = 'value';
+          valDiv.textContent = box.value;
+          valDiv.style.marginTop = '6px';
+          shell.appendChild(valDiv);
+
+          if (state.revealTeam === box.assignedTeamIndex){
+            shell.className += ' revealed';
+          }
+        }
+        shell.onclick = null;
+
+      } else if (box.selectingTeamIndex != null){
+        shell.className += ' selecting';
+        shell.style.justifyContent = 'space-between';
+        shell.style.padding = '10px';
+
+        var cycleBtn = document.createElement('button');
+        cycleBtn.className = 'btn';
+        cycleBtn.style.padding = '6px 10px';
+        cycleBtn.style.fontSize = '14px';
+        cycleBtn.textContent = 'Cycle team';
+        cycleBtn.addEventListener('click', function(e){
+          e.stopPropagation();
+          cycleTeam(box.id);
+        });
+
+        var teamLabel = document.createElement('div');
+        teamLabel.className = 'team';
+        teamLabel.textContent = state.teams[box.selectingTeamIndex].name;
+
+        var lockBtn = document.createElement('button');
+        lockBtn.className = 'btn';
+        lockBtn.style.padding = '6px 10px';
+        lockBtn.style.fontSize = '14px';
+        lockBtn.textContent = '🔒 Lock in';
+        lockBtn.addEventListener('click', function(e){
+          e.stopPropagation();
+          lockInTeam(box.id);
+        });
+
+        // Order: cycle on top, team name middle, lock at bottom
+        shell.appendChild(cycleBtn);
+        shell.appendChild(teamLabel);
+        shell.appendChild(lockBtn);
+        shell.onclick = null;
+
+      } else {
+        var q = document.createElement('div');
+        q.className = 'q';
+        q.textContent = '?';
+        if (state.ended){
+          q.style.animation = 'none';
+        }
+        shell.appendChild(q);
+
+        if (!state.ended){
+          shell.onclick = function(){
+            onBoxClick(box.id);
+          };
+        } else {
+          shell.onclick = null;
+        }
+      }
+    }
+
+    // ---------- Game flow ----------
+    function startGame(){
+      var nTeams = clamp(parseInt(refs.inputTeams.value,10) || 4, 2, 10);
+      var nBoxes = clamp(parseInt(refs.inputBoxes.value,10) || 20, 6, 50);
+      var minV = parseInt(refs.inputMin.value,10) || 0;
+      var maxV = parseInt(refs.inputMax.value,10) || 500;
+      if (maxV < minV) maxV = minV;
+
+      state.started = true;
+      state.ended = false;
+      state.teams = [];
+      state.boxes = [];
+      state.revealTeam = null;
+      state.revealedTeams = new Set();
+
+      for (var i=0;i<nTeams;i++){
+        state.teams.push({
+          name:'Team ' + (i+1),
+          color:teamColors[i % teamColors.length],
+          boxes:[],
+          total:0
+        });
+      }
+
+      var steps = Math.max(0, Math.floor((maxV - minV)/100));
+      for (var j=1;j<=nBoxes;j++){
+        var step = randInt(0, steps);
+        state.boxes.push({
+          id:j,
+          value:minV + step*100,
+          assignedTeamIndex:null,
+          selectingTeamIndex:null
+        });
+      }
+
+      document.body.style.backgroundColor = getCssVar('--bg');
+      refs.setup.classList.add('hidden');
+      refs.game.classList.remove('hidden');
+
+      saveState();
+      renderTeams();
+      renderGrid(true);
+    }
+
+    function onBoxClick(id){
+      if (state.ended) return;
+      var box = getBoxById(id);
+      if (!box || box.assignedTeamIndex != null) return;
+
+      // Clear any other selecting box
+      for (var i=0;i<state.boxes.length;i++){
+        var b = state.boxes[i];
+        if (b.id !== id && b.selectingTeamIndex != null){
+          b.selectingTeamIndex = null;
+          renderBox(b.id);
+        }
+      }
+      box.selectingTeamIndex = 0;
+      renderBox(box.id);
+    }
+
+    function cycleTeam(id){
+      var box = getBoxById(id);
+      if (!box || box.selectingTeamIndex == null) return;
+      var next = (box.selectingTeamIndex + 1) % state.teams.length;
+      box.selectingTeamIndex = next;
+      renderBox(box.id);
+    }
+
+    function lockInTeam(id){
+      var box = getBoxById(id);
+      if (!box || box.selectingTeamIndex == null) return;
+      box.assignedTeamIndex = box.selectingTeamIndex;
+      box.selectingTeamIndex = null;
+      var team = state.teams[box.assignedTeamIndex];
+      if (!team.boxes) team.boxes = [];
+      team.boxes.push(box);
+      saveState();
+      renderBox(box.id);
+      renderTeams();
+    }
+
+    function onEndGame(){
+      if (!state.started || state.ended) return;
+      if (!window.confirm('End the game and reveal scores?')) return;
+
+      state.ended = true;
+      // Calculate totals from boxes
+      for (var i=0;i<state.teams.length;i++){
+        state.teams[i].total = 0;
+      }
+      for (var j=0;j<state.boxes.length;j++){
+        var b = state.boxes[j];
+        if (b.assignedTeamIndex != null){
+          state.teams[b.assignedTeamIndex].total += b.value;
+        }
+      }
+
+      document.body.style.backgroundColor = getCssVar('--bg-ended');
+      saveState();
+      renderTeams();
+      for (var k=0;k<state.boxes.length;k++){
+        renderBox(state.boxes[k].id);
+      }
+    }
+
+    function onResetGame(){
+      if (!window.confirm('Reset game and clear all progress?')) return;
+      state.started = false;
+      state.ended = false;
+      state.teams = [];
+      state.boxes = [];
+      state.revealTeam = null;
+      state.revealedTeams = new Set();
+      clearState();
+      document.body.style.backgroundColor = getCssVar('--bg');
+      refs.game.classList.add('hidden');
+      refs.setup.classList.remove('hidden');
+    }
+
+    function onAddTeam(){
+      if (!state.started){
+        window.alert('Start the game before adding teams.');
+        return;
+      }
+      if (state.ended){
+        window.alert('Cannot add teams after the game has ended.');
+        return;
+      }
+      var n = state.teams.length + 1;
+      state.teams.push({
+        name:'Team ' + n,
+        color:teamColors[(n-1) % teamColors.length],
+        boxes:[],
+        total:0
+      });
+      saveState();
+      renderTeams();
+    }
+
+    function onTeamRevealClick(index){
+      state.revealTeam = index;
+      state.revealedTeams.add(index);
+      saveState();
+      renderTeams();
+      for (var i=0;i<state.boxes.length;i++){
+        renderBox(state.boxes[i].id);
+      }
+      checkForWinner();
+    }
+
+    function checkForWinner(){
+      if (state.revealedTeams.size !== state.teams.length) return;
+      var max = -Infinity;
+      var i;
+      for (i=0;i<state.teams.length;i++){
+        if (state.teams[i].total > max) max = state.teams[i].total;
+      }
+      var winners = [];
+      for (i=0;i<state.teams.length;i++){
+        if (state.teams[i].total === max) winners.push(i);
+      }
+      if (winners.length === 1){
+        showWinner(state.teams[winners[0]]);
+      } else {
+        startTiebreaker(winners);
+      }
+    }
+
+    // ---------- Tiebreaker ----------
+    function startTiebreaker(winnerIndices){
+      var overlay = document.createElement('div');
+      overlay.style.cssText =
+        'position:fixed;inset:0;background:linear-gradient(135deg,#ef4444,#dc2626);' +
+        'display:flex;align-items:center;justify-content:center;z-index:3000;padding:20px;';
+
+      var card = document.createElement('div');
+      card.className = 'card';
+      card.style.maxWidth = '880px';
+
+      var h = document.createElement('h2');
+      h.textContent = 'TIE BREAKER!';
+      h.style.color = '#ef4444';
+      h.style.marginTop = '0';
+
+      var names = [];
+      for (var i=0;i<winnerIndices.length;i++){
+        names.push(state.teams[winnerIndices[i]].name);
+      }
+      var p = document.createElement('p');
+      p.textContent = names.join(' & ') + ' are tied. Each team will pick one bonus box.';
+
+      var info = document.createElement('p');
+      info.textContent = 'Turn order is randomized. Highest bonus value wins.';
+
+      var grid = document.createElement('div');
+      grid.className = 'grid';
+
+      var banner = document.createElement('div');
+      banner.style.fontWeight = '900';
+      banner.style.margin = '10px 0 12px';
+
+      card.appendChild(h);
+      card.appendChild(p);
+      card.appendChild(info);
+      card.appendChild(banner);
+      card.appendChild(grid);
+      overlay.appendChild(card);
+      document.body.appendChild(overlay);
+
+      var order = winnerIndices.slice().sort(function(){ return Math.random() - 0.5; });
+      var turn = 0;
+      var boxes = [];
+      var countBoxes = winnerIndices.length * 2;
+      for (var j=0;j<countBoxes;j++){
+        boxes.push({
+          id:j,
+          value:(j+1)*100,
+          chosenBy:null,
+          revealed:false
+        });
+      }
+      // shuffle values
+      for (var k=boxes.length-1;k>0;k--){
+        var swap = randInt(0,k);
+        var tmp = boxes[k].value;
+        boxes[k].value = boxes[swap].value;
+        boxes[swap].value = tmp;
+      }
+
+      function currentTeamName(){
+        return state.teams[order[turn]].name;
+      }
+
+      function renderTB(){
+        grid.innerHTML = '';
+        banner.textContent = 'Turn: ' + currentTeamName() + ' — choose a box.';
+        for (var i=0;i<boxes.length;i++){
+          (function(b){
+            var el = document.createElement('div');
+            el.className = 'box';
+            el.style.background = '#6666';
+            el.style.backdropFilter = 'blur(2px)';
+            el.style.color = '#fff';
+            el.style.fontWeight = '900';
+            el.style.fontSize = '32px';
+
+            if (b.revealed){
+              el.textContent = b.value;
+              el.style.cursor = 'default';
+            } else if (b.chosenBy != null){
+              el.textContent = '✓';
+              el.style.cursor = 'default';
+            } else {
+              el.textContent = '?';
+              el.style.cursor = 'pointer';
+              el.addEventListener('click', function(){
+                if (b.chosenBy != null) return;
+                b.chosenBy = order[turn];
+                turn++;
+                if (turn >= order.length){
+                  revealTB();
+                } else {
+                  renderTB();
+                }
+              });
+            }
+            grid.appendChild(el);
+          })(boxes[i]);
+        }
+      }
+
+      function revealTB(){
+        for (var i=0;i<boxes.length;i++){
+          boxes[i].revealed = true;
+        }
+        grid.innerHTML = '';
+        var bestTeamIndex = null;
+        var bestValue = -Infinity;
+
+        for (var i=0;i<boxes.length;i++){
+          var b = boxes[i];
+          if (b.chosenBy != null && b.value > bestValue){
+            bestValue = b.value;
+            bestTeamIndex = b.chosenBy;
+          }
+        }
+
+        for (var i=0;i<boxes.length;i++){
+          (function(b){
+            var el = document.createElement('div');
+            el.className = 'box';
+            el.style.background = '#6666';
+            el.style.backdropFilter = 'blur(2px)';
+            el.style.color = '#fff';
+            el.style.fontWeight = '900';
+            el.style.fontSize = '32px';
+            el.textContent = b.value;
+            if (b.chosenBy === bestTeamIndex){
+              el.className += ' revealed';
+            }
+            grid.appendChild(el);
+          })(boxes[i]);
+        }
+
+        banner.textContent = 'Winner: ' + state.teams[bestTeamIndex].name + ' (bonus ' + bestValue + ')';
+        setTimeout(function(){
+          document.body.removeChild(overlay);
+          showWinner(state.teams[bestTeamIndex]);
+        }, 1400);
+      }
+
+      renderTB();
+    }
+
+    function showWinner(team){
+      var overlay = document.createElement('div');
+      overlay.style.cssText =
+        'position:fixed;inset:0;background:linear-gradient(135deg,rgba(102,126,234,.9),rgba(118,75,162,.9));' +
+        'display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:3500;';
+
+      var trophy = document.createElement('div');
+      trophy.textContent = '🏆';
+      trophy.style.fontSize = '120px';
+      trophy.style.marginBottom = '20px';
+
+      var title = document.createElement('div');
+      title.textContent = 'WINNER!';
+      title.style.fontSize = '72px';
+      title.style.color = '#fff';
+      title.style.marginBottom = '10px';
+      title.style.fontWeight = '900';
+
+      var name = document.createElement('div');
+      name.textContent = team.name;
+      name.style.fontSize = '54px';
+      name.style.color = team.color;
+      name.style.background = '#fff';
+      name.style.padding = '16px 40px';
+      name.style.borderRadius = '20px';
+      name.style.marginBottom = '10px';
+      name.style.fontWeight = '900';
+
+      var score = document.createElement('div');
+      score.textContent = 'Score: ' + team.total;
+      score.style.fontSize = '36px';
+      score.style.color = '#fff';
+
+      var closeBtn = document.createElement('button');
+      closeBtn.className = 'btn';
+      closeBtn.textContent = 'Close';
+      closeBtn.style.marginTop = '24px';
+      closeBtn.addEventListener('click', function(){
+        document.body.removeChild(overlay);
+      });
+
+      overlay.appendChild(trophy);
+      overlay.appendChild(title);
+      overlay.appendChild(name);
+      overlay.appendChild(score);
+      overlay.appendChild(closeBtn);
+      document.body.appendChild(overlay);
+    }
+
+    // ---------- Fullscreen ----------
+    function toggleFullscreen(){
+      if (!document.fullscreenElement){
+        document.documentElement.requestFullscreen().catch(function(){});
+      } else {
+        document.exitFullscreen();
+      }
+    }
+
+    // ---------- Init ----------
+    function init(){
+      collectRefs();
+
+      // Wire controls
+      if (refs.startBtn)   refs.startBtn.addEventListener('click', startGame);
+      if (refs.addTeamBtn) refs.addTeamBtn.addEventListener('click', onAddTeam);
+      if (refs.endBtn)     refs.endBtn.addEventListener('click', onEndGame);
+      if (refs.resetBtn)   refs.resetBtn.addEventListener('click', onResetGame);
+      if (refs.fullscreen) refs.fullscreen.addEventListener('click', toggleFullscreen);
+
+      // Options / FX
+      var opts = loadOptions();
+      if (refs.fxToggle){
+        refs.fxToggle.checked = !!opts.fx;
+        refs.fxToggle.addEventListener('change', function(){
+          opts.fx = refs.fxToggle.checked;
+          saveOptions(opts);
+          FX.setEnabled(opts.fx);
+        });
+      }
+      if (refs.fxDensity){
+        refs.fxDensity.value = String(opts.density);
+        refs.fxDensity.addEventListener('input', function(){
+          var v = parseInt(refs.fxDensity.value,10) || 0;
+          v = clamp(v,0,100);
+          opts.density = v;
+          saveOptions(opts);
+          FX.setDensity(v);
+        });
+      }
+      FX.init(opts);
+
+      // Restore state if present
+      if (loadState() && state.started){
+        refs.setup.classList.add('hidden');
+        refs.game.classList.remove('hidden');
+        if (state.ended){
+          document.body.style.backgroundColor = getCssVar('--bg-ended');
+        }
+        renderTeams();
+        renderGrid(true);
+      }
+    }
+
+    if (document.readyState === 'loading'){
+      document.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
+  })();
+  </script>
 </body>
 </html>
