@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Turkey Ticket Lottery — Clean Rebuild</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <canvas id="fxCanvas" aria-hidden="true"></canvas>
+  <div class="content">
+    <div class="container">
+      <div id="setup" class="card" role="region" aria-label="Setup">
+        <div class="row">
+          <div class="col"><label for="teams">Number of teams</label><input id="teams" type="number" min="2" max="10" value="4" /></div>
+          <div class="col"><label for="boxes">Number of boxes</label><input id="boxes" type="number" min="6" max="50" value="20" /></div>
+          <div class="col"><label for="minVal">Minimum value</label><input id="minVal" type="number" min="0" max="1000" value="0" step="100" /></div>
+          <div class="col"><label for="maxVal">Maximum value</label><input id="maxVal" type="number" min="0" max="5000" value="500" step="100" /></div>
+        </div>
+        <div class="center"><button id="start" class="btn">Start Game</button></div>
+      </div>
+
+      <div id="game" class="hidden">
+        <div class="layout">
+          <main>
+            <!-- Transparent subtitle panel (no white bg) -->
+            <section class="panel transparent center">
+              <p id="subtitle" style="margin:0 0 16px; color:#ddd">Click a box to assign it to a team</p>
+            </section>
+            <!-- Grid surface is fully transparent so boxes float over bg/leaves -->
+            <section class="panel grid-surface" aria-live="polite">
+              <div id="grid" class="grid"></div>
+            </section>
+          </main>
+          <aside class="panel sidebar">
+            <h2 id="title" style="margin:0 0 10px; color:var(--primary)">Turkey Ticket Lottery 🦃</h2>
+            <button id="fullscreen" class="btn" style="position:absolute; right:12px; top:12px; padding:6px 10px">⛶</button>
+            <h3>Teams</h3>
+            <div id="teamsList"></div>
+            <button id="addTeam" class="btn full" style="margin-top:10px">➕ Add Team</button>
+            <button id="end" class="btn warn full" style="margin-top:10px">End & Reveal</button>
+            <button id="reset" class="btn secondary full" style="margin-top:10px">Reset</button>
+            <hr style="margin:16px 0; border:0; border-top:1px solid #eee" />
+            <h3>Effects</h3>
+            <label style="display:flex; gap:8px; align-items:center; margin-bottom:10px">
+              <input id="fxToggle" type="checkbox" checked /> <span>🍁 Falling leaves</span>
+            </label>
+            <label>
+              <span style="display:block; font-weight:800; margin:0 0 6px">Leaf density</span>
+              <input id="fxDensity" type="range" min="0" max="100" value="50" />
+            </label>
+          </aside>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
